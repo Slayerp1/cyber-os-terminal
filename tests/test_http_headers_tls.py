@@ -83,11 +83,11 @@ class GradedResponseTests(unittest.TestCase):
     def test_the_final_url_after_redirects_is_shown(self):
         out, _ = run("https://example.com", response=FakeResponse(url="https://www.example.com/home"))
         self.assertIn("https://www.example.com/home", out)
-        self.assertIn("after redirects", out)
+        self.assertIn("redirects were followed", out)
 
     def test_no_redirect_line_when_the_url_did_not_change(self):
         out, _ = run("https://example.com")
-        self.assertNotIn("after redirects", out)
+        self.assertNotIn("redirects were followed", out)
 
 
 class CliTests(unittest.TestCase):

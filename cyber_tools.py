@@ -909,8 +909,8 @@ def tool_http_headers(url: str, insecure: bool = False):
     if insecure:
         ctx.check_hostname = False
         ctx.verify_mode = ssl.CERT_NONE
-        print(f"\n  {RED}{BOLD}⚠ --insecure: TLS certificate verification is OFF.{RESET} "
-              f"{YELLOW}Anyone on the network path could be answering for this host.{RESET}")
+        print(f"\n  {RED}{BOLD}⚠ --insecure: TLS certificate verification is OFF.{RESET}")
+        print(f"  {YELLOW}Anyone on the network path could be answering for this host.{RESET}")
 
     try:
         req = urllib.request.Request(
@@ -927,7 +927,9 @@ def tool_http_headers(url: str, insecure: bool = False):
     except Exception as e:
         tls_error = _tls_failure(e)
         if tls_error is not None:
-            print(f"\n  {RED}{BOLD}✖ TLS certificate verification failed:{RESET} {RED}{tls_error}{RESET}")
+            print(f"\n  {RED}{BOLD}✖ TLS certificate verification failed{RESET}")
+            reason = getattr(tls_error, "verify_message", None) or str(tls_error)
+            print("  " + truncate_visible(f"{RED}{reason}{RESET}", BOX_INNER_WIDTH - 2))
             print(f"  {GRAY}The certificate is invalid, expired, self-signed or for another host, so the")
             print(f"  headers were not graded. To inspect them anyway, re-run with --insecure.{RESET}\n")
         else:
@@ -936,10 +938,12 @@ def tool_http_headers(url: str, insecure: bool = False):
 
     print(f"\n  {GRAY}▸ HTTP STATUS    :{RESET} {GREEN if status < 400 else YELLOW}{BOLD}HTTP {status}{RESET}")
     if final_url and final_url != url:
-        print(f"  {GRAY}▸ GRADED URL     :{RESET} {CYAN}{final_url}{RESET} {GRAY}(after redirects){RESET}")
+        print("  " + truncate_visible(f"{GRAY}▸ GRADED URL     :{RESET} {CYAN}{final_url}{RESET}",
+                                      BOX_INNER_WIDTH - 2))
+        print(f"  {GRAY}  (redirects were followed; this is the page graded below){RESET}")
     if not 200 <= status < 400:
-        print(f"  {YELLOW}⚠ HTTP {status} is an error response: error pages often lack the site's real "
-              f"security headers,\n    so the grade below may not reflect its actual configuration.{RESET}")
+        print(f"  {YELLOW}⚠ HTTP {status} is an error response. Error pages often lack a site's real")
+        print(f"    security headers, so the grade below may not reflect its configuration.{RESET}")
     print(f"  {GRAY}▸ SERVER BANNER  :{RESET} {CYAN}{headers.get('server', 'Hidden / Hardened')}{RESET}")
     print(f"  {GRAY}▸ X-POWERED-BY   :{RESET} {YELLOW}{headers.get('x-powered-by', 'None (Good)')}{RESET}\n")
 
